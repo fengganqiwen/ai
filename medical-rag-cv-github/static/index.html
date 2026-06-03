@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>医疗 LLM + CV 统一门户</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-soft: #f7fafc;
+      --line: #d8e0ea;
+      --line-strong: #c2cfdd;
+      --text: #172033;
+      --muted: #66758a;
+      --accent: #1769aa;
+      --accent-strong: #0d4f86;
+      --accent-soft: #e8f3fb;
+      --green: #16834a;
+      --green-soft: #eaf8f0;
+      --warn: #966000;
+      --warn-soft: #fff7e8;
+      --danger: #b42318;
+      --danger-soft: #fff0ee;
+      --code-bg: #111827;
+      --shadow: 0 18px 48px rgba(25, 52, 76, .10);
+      --shadow-soft: 0 10px 26px rgba(25, 52, 76, .07);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.74), rgba(255,255,255,0) 240px),
+        linear-gradient(135deg, #eef2f6 0%, #f7fafc 52%, #edf7f1 100%);
+      letter-spacing: 0;
+    }
+
+    button, textarea, input {
+      font: inherit;
+    }
+
+    button {
+      min-height: 40px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      padding: 8px 15px;
+      cursor: pointer;
+      line-height: 1.25;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      transition: border-color .15s ease, background .15s ease, box-shadow .15s ease, transform .15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-strong);
+      box-shadow: 0 8px 18px rgba(23, 105, 170, .16);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button.secondary {
+      background: #fff;
+      color: var(--accent-strong);
+      border-color: #b7c9da;
+      box-shadow: none;
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: #8fb5d3;
+      box-shadow: none;
+    }
+
+    button.link {
+      height: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--accent-strong);
+      font-size: 13px;
+      text-decoration: none;
+      box-shadow: none;
+    }
+
+    button.link:hover:not(:disabled) {
+      background: transparent;
+      box-shadow: none;
+      text-decoration: underline;
+    }
+
+    button:disabled {
+      opacity: .62;
+      cursor: not-allowed;
+    }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(216, 224, 234, .88);
+      background: rgba(255, 255, 255, .88);
+      backdrop-filter: blur(14px);
+    }
+
+    .topbar {
+      width: min(1320px, 100%);
+      margin: 0 auto;
+      padding: 12px 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(210px, auto) minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #1769aa, #16834a);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(23, 105, 170, .22);
+      flex: 0 0 auto;
+    }
+
+    .brand > div:last-child {
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.25;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .subtitle {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .module-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #f8fbfd, #edf3f8);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .72);
+      min-width: 0;
+    }
+
+    .module-tab {
+      min-width: 90px;
+      min-height: 36px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      box-shadow: none;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .module-tab:hover:not(:disabled) {
+      background: #fff;
+      color: var(--accent-strong);
+      box-shadow: none;
+    }
+
+    .module-tab.active {
+      background: #fff;
+      color: var(--accent-strong);
+      box-shadow: 0 1px 8px rgba(18, 47, 74, .08);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .status-pill, .user-pill {
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      max-width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      padding: 6px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.25;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .user-pill strong {
+      min-width: 0;
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #aab3c2;
+      flex: 0 0 auto;
+    }
+
+    .dot.ok { background: var(--green); }
+    .dot.bad { background: var(--danger); }
+
+    main {
+      width: min(1320px, 100%);
+      margin: 0 auto;
+      padding: 20px 22px 24px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .workspace {
+      min-height: calc(100vh - 92px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .panel {
+      min-width: 0;
+      border: 1px solid rgba(216, 224, 234, .9);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .94);
+      box-shadow: var(--shadow);
+      overflow: clip;
+    }
+
+    .panel:hover {
+      border-color: rgba(194, 207, 221, .96);
+    }
+
+    .chat-panel {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.98), rgba(248,251,253,.96)),
+        linear-gradient(90deg, rgba(23,105,170,.08), rgba(22,131,74,.05));
+    }
+
+    .panel-title {
+      min-width: 0;
+      max-width: 760px;
+    }
+
+    .panel-title strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .panel-title span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .quick-status {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      max-width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      padding: 4px 9px;
+      font-size: 12px;
+      line-height: 1.35;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .chip.ok {
+      border-color: #bfe2cd;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .chip.warn {
+      border-color: #f3d79b;
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .messages {
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 18px;
+      scroll-behavior: smooth;
+    }
+
+    .messages::-webkit-scrollbar,
+    .side-panel::-webkit-scrollbar,
+    .log-panel pre::-webkit-scrollbar {
+      width: 9px;
+      height: 9px;
+    }
+
+    .messages::-webkit-scrollbar-thumb,
+    .side-panel::-webkit-scrollbar-thumb,
+    .log-panel pre::-webkit-scrollbar-thumb {
+      background: #c8d3df;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    .message {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      max-width: 880px;
+      min-width: 0;
+    }
+
+    .message.user {
+      margin-left: auto;
+      grid-template-columns: minmax(0, 1fr) 38px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--accent-strong);
+      font-size: 13px;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .message-body {
+      min-width: 0;
+    }
+
+    .message.user .avatar {
+      grid-column: 2;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .message.user .message-body {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .role {
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .message.user .role {
+      text-align: right;
+    }
+
+    .bubble {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 13px 15px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      box-shadow: 0 4px 16px rgba(25, 52, 76, .04);
+    }
+
+    .message.user .bubble {
+      border-color: #b5d4ea;
+      background: linear-gradient(180deg, #f3f9fe, #edf6fc);
+    }
+
+    .message.pending .bubble {
+      color: var(--muted);
+      background: #fbfcfe;
+    }
+
+    .mode {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 10px 0;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 12px;
+      line-height: 1.4;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+    }
+
+    .mode.fallback {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .sources {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .source {
+      border: 1px solid #d9e7f2;
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      background: #f4f9fc;
+      padding: 9px 10px;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    .source strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 13px;
+    }
+
+    .source small {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+      word-break: break-all;
+    }
+
+    .empty-source {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .notice {
+      margin-top: 12px;
+      border: 1px solid #f0d69a;
+      border-left: 3px solid var(--warn);
+      border-radius: 8px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      padding: 9px 10px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .composer-wrap {
+      border-top: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff, #f9fbfd);
+      padding: 14px;
+    }
+
+    .composer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .input-shell {
+      min-width: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      padding: 8px 10px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.75);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 48px;
+      max-height: 150px;
+      resize: vertical;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      padding: 4px 2px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    textarea::placeholder {
+      color: #8a97a8;
+    }
+
+    .input-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      border-top: 1px solid #e5ebf2;
+      padding-top: 7px;
+    }
+
+    .send-button {
+      height: 64px;
+      min-width: 96px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .side-panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-self: start;
+      position: sticky;
+      top: 88px;
+      max-height: calc(100vh - 110px);
+      overflow: auto;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .side-section {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+
+    .side-section:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .side-title {
+      margin: 0 0 10px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .system-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .system-row {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .system-value {
+      min-width: 0;
+      color: var(--text);
+      font-weight: 700;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .side-actions {
+      display: grid;
+      gap: 8px;
+    }
+
+    .side-actions button {
+      width: 100%;
+    }
+
+    .tips {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .log-panel {
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--code-bg);
+      color: #e4e7ec;
+    }
+
+    .log-panel.open {
+      display: block;
+    }
+
+    .log-panel pre {
+      margin: 0;
+      max-height: 320px;
+      overflow: auto;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    .cv-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .cv-control {
+      padding: 16px;
+      position: sticky;
+      top: 88px;
+      overflow: visible;
+    }
+
+    .cv-title {
+      margin: 0 0 5px;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .cv-copy {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .upload-zone {
+      display: grid;
+      place-items: center;
+      min-height: 150px;
+      border: 1px dashed #a9bfd2;
+      border-radius: 12px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.86), rgba(247,251,254,.94)),
+        radial-gradient(circle at 50% 0%, rgba(23,105,170,.10), transparent 42%);
+      color: var(--muted);
+      text-align: center;
+      padding: 18px;
+      cursor: pointer;
+      line-height: 1.6;
+      transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+      overflow-wrap: anywhere;
+    }
+
+    .upload-zone:hover {
+      border-color: #6fa7d1;
+      box-shadow: 0 8px 20px rgba(23, 105, 170, .08);
+    }
+
+    .upload-zone strong {
+      display: block;
+      color: var(--accent-strong);
+      margin-bottom: 5px;
+    }
+
+    .upload-zone input {
+      display: none;
+    }
+
+    .slider-row {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .slider-row label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .cv-run {
+      width: 100%;
+      margin-top: 16px;
+    }
+
+    .cv-status {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .cv-results {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .image-board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .image-box {
+      min-width: 0;
+    }
+
+    .image-box h3, .result-panel h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .preview-frame {
+      min-height: 320px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background:
+        linear-gradient(180deg, #fbfdff, #f6f9fc);
+      overflow: hidden;
+      color: var(--muted);
+      text-align: center;
+      padding: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .preview-frame img {
+      display: block;
+      max-width: 100%;
+      max-height: 560px;
+      object-fit: contain;
+    }
+
+    .result-panel {
+      padding: 16px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #fff, #f9fbfd);
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .detection-list {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .detection-item {
+      border: 1px solid #d9e7f2;
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      background: #f4f9fc;
+      padding: 9px 10px;
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .detection-item strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      padding: 10px 0;
+    }
+
+    @media (max-width: 1080px) {
+      .topbar {
+        grid-template-columns: 1fr;
+        justify-items: start;
+      }
+
+      .module-nav {
+        justify-self: stretch;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .cv-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cv-control {
+        position: static;
+      }
+    }
+
+    @media (max-width: 1200px) {
+      .topbar {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+
+      .module-nav {
+        order: 3;
+        grid-column: 1 / -1;
+        justify-self: stretch;
+      }
+
+      .header-actions {
+        justify-content: flex-end;
+      }
+
+      .status-pill, .user-pill {
+        max-width: min(100%, 360px);
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .topbar {
+        grid-template-columns: 1fr;
+        justify-items: start;
+      }
+
+      .module-nav {
+        order: 0;
+        grid-column: auto;
+        justify-self: stretch;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .side-panel {
+        position: static;
+        max-height: none;
+        order: -1;
+      }
+
+      .side-panel {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .side-section {
+        border-top: 0;
+        padding-top: 0;
+      }
+
+      .side-section.log-section {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 720px) {
+      main {
+        padding: 12px;
+      }
+
+      .module-tab {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .workspace {
+        min-height: calc(100vh - 132px);
+        gap: 12px;
+      }
+
+      .panel-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .quick-status {
+        justify-content: flex-start;
+      }
+
+      .side-panel {
+        display: flex;
+      }
+
+      .message, .message.user {
+        max-width: 100%;
+        grid-template-columns: 34px minmax(0, 1fr);
+        margin-left: 0;
+      }
+
+      .message.user .avatar {
+        grid-column: 1;
+      }
+
+      .message.user .message-body {
+        grid-column: 2;
+      }
+
+      .message.user .role {
+        text-align: left;
+      }
+
+      .composer {
+        grid-template-columns: 1fr;
+      }
+
+      .send-button {
+        width: 100%;
+        height: 44px;
+      }
+
+      .image-board {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-mark">医</div>
+          <div>
+            <h1>医疗 LLM + CV 统一门户</h1>
+            <div class="subtitle">本地知识库问答 · YOLO 病灶识别 · 引用与日志可追溯</div>
+          </div>
+        </div>
+
+        <nav class="module-nav" aria-label="功能导航">
+          <button id="nav-llm" class="module-tab active" type="button">LLM 问答</button>
+          <button id="nav-cv" class="module-tab" type="button">CV 识别</button>
+        </nav>
+
+        <div class="header-actions">
+          <div class="status-pill"><span id="status-dot" class="dot"></span><span id="status-text">检查服务状态中</span></div>
+          <div class="user-pill">当前用户：<strong id="current-user">加载中</strong><button id="logout" class="link" type="button">退出</button></div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="llm-view" class="view active" aria-label="LLM 医疗问答">
+        <div class="workspace">
+          <section class="panel chat-panel" aria-label="医疗问答对话">
+            <div class="panel-head">
+              <div class="panel-title">
+                <strong>问答对话</strong>
+                <span>答案会尽量基于本地资料生成；高风险问题会附带安全提示。</span>
+              </div>
+              <div class="quick-status">
+                <span id="rag-chip" class="chip">RAG 检查中</span>
+                <span id="fallback-chip" class="chip">保底检查中</span>
+              </div>
+            </div>
+
+            <div id="messages" class="messages"></div>
+
+            <div class="composer-wrap">
+              <form id="composer" class="composer">
+                <div class="input-shell">
+                  <textarea id="question" placeholder="输入你的医疗健康问题" required></textarea>
+                  <div class="input-meta">
+                    <span>Enter 发送，Shift + Enter 换行</span>
+                    <span id="input-count">0 / 2000</span>
+                  </div>
+                </div>
+                <button id="send" class="send-button" type="submit">发送</button>
+              </form>
+            </div>
+          </section>
+
+          <aside class="panel side-panel" aria-label="系统信息和操作">
+            <section class="side-section">
+              <h2 class="side-title">系统状态</h2>
+              <div class="system-grid">
+                <div class="system-row"><span>RAG</span><span id="rag-status" class="system-value">检查中</span></div>
+                <div class="system-row"><span>Ollama</span><span id="ollama-status" class="system-value">检查中</span></div>
+                <div class="system-row"><span>Milvus</span><span id="milvus-status" class="system-value">检查中</span></div>
+              </div>
+            </section>
+
+            <section class="side-section">
+              <h2 class="side-title">操作</h2>
+              <div class="side-actions">
+                <button id="reindex" class="secondary" type="button">重建索引</button>
+                <button id="show-logs" class="secondary" type="button">查看日志</button>
+              </div>
+            </section>
+
+            <section class="side-section">
+              <h2 class="side-title">提问建议</h2>
+              <ul class="tips">
+                <li>写明年龄、症状持续时间和检查结果。</li>
+                <li>药物、孕产、儿童和急症问题请优先线下就医。</li>
+                <li>模型回答不能替代医生诊断。</li>
+              </ul>
+            </section>
+
+            <section class="side-section log-section">
+              <div id="log-panel" class="log-panel"><pre id="log-content">日志加载中...</pre></div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section id="cv-view" class="view" aria-label="CV 病灶识别">
+        <div class="cv-grid">
+          <aside class="panel cv-control">
+            <h2 class="cv-title">病灶识别</h2>
+            <p class="cv-copy">上传医学影像图片，系统会调用本地 YOLO 权重进行检测，并返回标注图与结构化结果。</p>
+
+            <label class="upload-zone" for="cv-file">
+              <input id="cv-file" type="file" accept="image/png,image/jpeg,image/bmp" />
+              <span><strong>选择图片</strong>支持 JPG、PNG、BMP，建议单张不超过 20MB。</span>
+            </label>
+
+            <div class="slider-row">
+              <label for="cv-conf">置信度阈值 <span id="cv-conf-value">0.50</span></label>
+              <input id="cv-conf" type="range" min="0.05" max="0.95" step="0.01" value="0.50" />
+            </div>
+
+            <div class="slider-row">
+              <label for="cv-iou">IOU 阈值 <span id="cv-iou-value">0.45</span></label>
+              <input id="cv-iou" type="range" min="0.05" max="0.95" step="0.01" value="0.45" />
+            </div>
+
+            <button id="cv-run" class="cv-run" type="button" disabled>开始识别</button>
+            <div id="cv-status" class="cv-status">请先选择一张图片。</div>
+          </aside>
+
+          <div class="cv-results">
+            <section class="panel">
+              <div class="panel-head">
+                <div class="panel-title">
+                  <strong>图像预览</strong>
+                  <span>左侧为原图，右侧为 YOLO 标注结果。</span>
+                </div>
+                <div class="quick-status">
+                  <span id="cv-model-chip" class="chip">CV 模型检查中</span>
+                </div>
+              </div>
+              <div class="image-board">
+                <div class="image-box">
+                  <h3>原图</h3>
+                  <div id="cv-original-frame" class="preview-frame">尚未选择图片</div>
+                </div>
+                <div class="image-box">
+                  <h3>标注图</h3>
+                  <div id="cv-annotated-frame" class="preview-frame">识别后显示标注结果</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel result-panel">
+              <h3>识别结果</h3>
+              <div class="stat-grid">
+                <div class="stat"><span>检测数量</span><strong id="cv-total">0</strong></div>
+                <div class="stat"><span>推理耗时</span><strong id="cv-time">-</strong></div>
+                <div class="stat"><span>图片尺寸</span><strong id="cv-size">-</strong></div>
+              </div>
+              <div id="cv-detections" class="detection-list">
+                <div class="empty-state">暂无识别结果。</div>
+              </div>
+              <div class="notice">CV 识别结果仅用于辅助查看，不能替代影像科医生诊断。若发现异常或症状明显，请及时就医。</div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const navLlm = document.getElementById("nav-llm");
+    const navCv = document.getElementById("nav-cv");
+    const llmView = document.getElementById("llm-view");
+    const cvView = document.getElementById("cv-view");
+
+    const messages = document.getElementById("messages");
+    const form = document.getElementById("composer");
+    const question = document.getElementById("question");
+    const inputCount = document.getElementById("input-count");
+    const send = document.getElementById("send");
+    const reindex = document.getElementById("reindex");
+    const showLogs = document.getElementById("show-logs");
+    const logPanel = document.getElementById("log-panel");
+    const logContent = document.getElementById("log-content");
+    const statusDot = document.getElementById("status-dot");
+    const statusText = document.getElementById("status-text");
+    const currentUser = document.getElementById("current-user");
+    const logoutButton = document.getElementById("logout");
+    const ragChip = document.getElementById("rag-chip");
+    const fallbackChip = document.getElementById("fallback-chip");
+    const ragStatus = document.getElementById("rag-status");
+    const ollamaStatus = document.getElementById("ollama-status");
+    const milvusStatus = document.getElementById("milvus-status");
+
+    const cvFile = document.getElementById("cv-file");
+    const cvConf = document.getElementById("cv-conf");
+    const cvIou = document.getElementById("cv-iou");
+    const cvConfValue = document.getElementById("cv-conf-value");
+    const cvIouValue = document.getElementById("cv-iou-value");
+    const cvRun = document.getElementById("cv-run");
+    const cvStatus = document.getElementById("cv-status");
+    const cvModelChip = document.getElementById("cv-model-chip");
+    const cvOriginalFrame = document.getElementById("cv-original-frame");
+    const cvAnnotatedFrame = document.getElementById("cv-annotated-frame");
+    const cvTotal = document.getElementById("cv-total");
+    const cvTime = document.getElementById("cv-time");
+    const cvSize = document.getElementById("cv-size");
+    const cvDetections = document.getElementById("cv-detections");
+    let selectedCvFile = null;
+    let originalObjectUrl = "";
+
+    function switchModule(module) {
+      const showCv = module === "cv";
+      navLlm.classList.toggle("active", !showCv);
+      navCv.classList.toggle("active", showCv);
+      llmView.classList.toggle("active", !showCv);
+      cvView.classList.toggle("active", showCv);
+      if (showCv) refreshCvHealth();
+    }
+
+    navLlm.addEventListener("click", () => switchModule("llm"));
+    navCv.addEventListener("click", () => switchModule("cv"));
+
+    question.addEventListener("input", () => {
+      inputCount.textContent = `${question.value.length} / 2000`;
+    });
+
+    question.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.shiftKey || event.isComposing) {
+        return;
+      }
+      event.preventDefault();
+      form.requestSubmit();
+    });
+
+    cvConf.addEventListener("input", () => {
+      cvConfValue.textContent = Number(cvConf.value).toFixed(2);
+    });
+
+    cvIou.addEventListener("input", () => {
+      cvIouValue.textContent = Number(cvIou.value).toFixed(2);
+    });
+
+    cvFile.addEventListener("change", () => {
+      selectedCvFile = cvFile.files && cvFile.files[0] ? cvFile.files[0] : null;
+      cvRun.disabled = !selectedCvFile;
+      cvAnnotatedFrame.textContent = "识别后显示标注结果";
+      renderEmptyDetections("暂无识别结果。");
+      cvTotal.textContent = "0";
+      cvTime.textContent = "-";
+      cvSize.textContent = "-";
+
+      if (originalObjectUrl) URL.revokeObjectURL(originalObjectUrl);
+      if (!selectedCvFile) {
+        cvOriginalFrame.textContent = "尚未选择图片";
+        cvStatus.textContent = "请先选择一张图片。";
+        return;
+      }
+
+      originalObjectUrl = URL.createObjectURL(selectedCvFile);
+      cvOriginalFrame.innerHTML = "";
+      const image = document.createElement("img");
+      image.src = originalObjectUrl;
+      image.alt = selectedCvFile.name;
+      cvOriginalFrame.appendChild(image);
+      cvStatus.textContent = `已选择：${selectedCvFile.name}`;
+    });
+
+    function redirectToLogin() {
+      window.location.href = "/login";
+    }
+
+    async function parseJsonResponse(res) {
+      try {
+        return await res.json();
+      } catch {
+        return {};
+      }
+    }
+
+    function setStatus(ok, text) {
+      statusDot.className = "dot " + (ok ? "ok" : "bad");
+      statusText.textContent = text;
+    }
+
+    function setChip(element, state, text) {
+      element.className = "chip " + state;
+      element.textContent = text;
+    }
+
+    function addMessage(role, text, data, options = {}) {
+      const isUser = role === "你";
+      const root = document.createElement("section");
+      root.className = "message " + (isUser ? "user" : "assistant") + (options.pending ? " pending" : "");
+
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = isUser ? "你" : "AI";
+
+      const body = document.createElement("div");
+      body.className = "message-body";
+
+      const label = document.createElement("div");
+      label.className = "role";
+      label.textContent = role;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
+
+      if (data) {
+        const mode = document.createElement("div");
+        const isFallback = data.answer_mode === "direct_fallback" || data.used_context === false;
+        mode.className = "mode " + (isFallback ? "fallback" : "");
+        const sourceCount = data.sources ? data.sources.length : 0;
+        mode.textContent = isFallback
+          ? `模型直答保底 · 引用 ${sourceCount} 条${data.fallback_reason ? " · " + data.fallback_reason : ""}`
+          : `使用本地知识库 · 引用 ${sourceCount} 条`;
+        bubble.prepend(mode);
+      }
+
+      if (data && data.sources && data.sources.length) {
+        const sources = document.createElement("div");
+        sources.className = "sources";
+        data.sources.forEach((source, index) => {
+          const item = document.createElement("div");
+          item.className = "source";
+          item.innerHTML = `<strong>引用 ${index + 1}：${escapeHtml(source.title || "未命名资料")}</strong>
+            <small>${escapeHtml(source.source_path || "")} | score ${escapeHtml(String(source.score ?? ""))}</small>
+            <span>${escapeHtml(source.snippet || "")}</span>`;
+          sources.appendChild(item);
+        });
+        bubble.appendChild(sources);
+      } else if (data && data.answer_mode === "direct_fallback") {
+        const emptySource = document.createElement("div");
+        emptySource.className = "empty-source";
+        emptySource.textContent = "本次未使用本地知识库引用。";
+        bubble.appendChild(emptySource);
+      }
+
+      if (data && data.safety_notice) {
+        const notice = document.createElement("div");
+        notice.className = "notice";
+        notice.textContent = data.safety_notice;
+        bubble.appendChild(notice);
+      }
+
+      body.appendChild(label);
+      body.appendChild(bubble);
+      root.appendChild(avatar);
+      root.appendChild(body);
+      messages.appendChild(root);
+      root.scrollIntoView({ behavior: "smooth", block: "end" });
+      return root;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    async function loadMe() {
+      const res = await fetch("/api/auth/me");
+      if (res.status === 401) {
+        redirectToLogin();
+        return;
+      }
+      const data = await parseJsonResponse(res);
+      if (!res.ok) {
+        redirectToLogin();
+        return;
+      }
+      currentUser.textContent = data.username || "已登录";
+    }
+
+    async function refreshHealth() {
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        const ragReady = Boolean(data.rag_ready || data.ready);
+        const fallbackReady = Boolean(data.fallback_available || data.ollama_ok);
+        const milvusReady = Boolean(data.milvus_ok);
+        const ollamaReady = Boolean(data.ollama_ok || data.fallback_available);
+        const cv = data.cv || {};
+
+        ragStatus.textContent = ragReady ? "就绪" : "未就绪";
+        ollamaStatus.textContent = ollamaReady ? "可用" : "不可用";
+        milvusStatus.textContent = milvusReady ? "可用" : "不可用";
+        setChip(ragChip, ragReady ? "ok" : "warn", ragReady ? "RAG 就绪" : "RAG 未就绪");
+        setChip(fallbackChip, fallbackReady ? "ok" : "warn", fallbackReady ? "保底可用" : "保底不可用");
+        setChip(cvModelChip, cv.model_exists ? "ok" : "warn", cv.model_exists ? "CV 权重就绪" : "CV 权重缺失");
+
+        if (ragReady && milvusReady && ollamaReady) {
+          setStatus(true, "服务就绪");
+        } else if (fallbackReady) {
+          setStatus(true, data.ollama_error || data.milvus_error || data.startup_error || "保底模型可用，RAG 未完全就绪");
+        } else {
+          setStatus(false, data.startup_error || data.fallback_error || "RAG 初始化失败");
+        }
+      } catch (err) {
+        ragStatus.textContent = "未知";
+        ollamaStatus.textContent = "未知";
+        milvusStatus.textContent = "未知";
+        setChip(ragChip, "warn", "RAG 未知");
+        setChip(fallbackChip, "warn", "保底未知");
+        setChip(cvModelChip, "warn", "CV 未知");
+        setStatus(false, "无法连接后端服务");
+      }
+    }
+
+    async function refreshCvHealth() {
+      try {
+        const res = await fetch("/api/cv/health");
+        if (res.status === 401) {
+          redirectToLogin();
+          return;
+        }
+        const data = await parseJsonResponse(res);
+        if (!res.ok) {
+          setChip(cvModelChip, "warn", "CV 检查失败");
+          return;
+        }
+        setChip(cvModelChip, data.model_exists ? "ok" : "warn", data.model_exists ? "CV 权重就绪" : "CV 权重缺失");
+      } catch (err) {
+        setChip(cvModelChip, "warn", "CV 未连接");
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = question.value.trim();
+      if (!text) return;
+
+      addMessage("你", text);
+      question.value = "";
+      inputCount.textContent = "0 / 2000";
+      send.disabled = true;
+      const pending = addMessage("助手", "正在检索知识库并生成回答...", null, { pending: true });
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: text })
+        });
+        if (res.status === 401) {
+          redirectToLogin();
+          return;
+        }
+        const data = await parseJsonResponse(res);
+        pending.remove();
+        if (!res.ok) {
+          addMessage("助手", data.detail || "请求失败");
+        } else {
+          addMessage("助手", data.answer || "没有生成有效回答。", data);
+        }
+      } catch (err) {
+        pending.remove();
+        addMessage("助手", "请求失败：" + err.message);
+      } finally {
+        send.disabled = false;
+        refreshHealth();
+      }
+    });
+
+    cvRun.addEventListener("click", async () => {
+      if (!selectedCvFile) {
+        cvStatus.textContent = "请先选择一张图片。";
+        return;
+      }
+
+      cvRun.disabled = true;
+      cvStatus.textContent = "正在加载 YOLO 模型并识别图片...";
+      cvAnnotatedFrame.textContent = "识别中...";
+      renderEmptyDetections("识别中...");
+
+      try {
+        const params = new URLSearchParams({
+          conf: Number(cvConf.value).toFixed(2),
+          iou: Number(cvIou.value).toFixed(2)
+        });
+        const res = await fetch(`/api/cv/detect-image?${params.toString()}`, {
+          method: "POST",
+          headers: { "Content-Type": selectedCvFile.type || "image/jpeg" },
+          body: selectedCvFile
+        });
+        if (res.status === 401) {
+          redirectToLogin();
+          return;
+        }
+        const data = await parseJsonResponse(res);
+        if (!res.ok) {
+          cvStatus.textContent = data.detail || "识别失败。";
+          cvAnnotatedFrame.textContent = "识别失败";
+          renderEmptyDetections(data.detail || "识别失败。");
+          return;
+        }
+        renderCvResult(data);
+        cvStatus.textContent = `识别完成：检测到 ${data.total || 0} 个目标。`;
+        setChip(cvModelChip, "ok", data.total ? "CV 已识别" : "未检出目标");
+      } catch (err) {
+        cvStatus.textContent = "识别失败：" + err.message;
+        cvAnnotatedFrame.textContent = "识别失败";
+        renderEmptyDetections("识别失败：" + err.message);
+      } finally {
+        cvRun.disabled = !selectedCvFile;
+      }
+    });
+
+    function renderCvResult(data) {
+      cvAnnotatedFrame.innerHTML = "";
+      const image = document.createElement("img");
+      image.src = data.annotated_image;
+      image.alt = "YOLO 标注结果";
+      cvAnnotatedFrame.appendChild(image);
+
+      cvTotal.textContent = String(data.total ?? 0);
+      cvTime.textContent = data.elapsed_ms ? `${data.elapsed_ms} ms` : "-";
+      cvSize.textContent = data.image_width && data.image_height ? `${data.image_width} x ${data.image_height}` : "-";
+
+      const detections = Array.isArray(data.detections) ? data.detections : [];
+      if (!detections.length) {
+        renderEmptyDetections("当前阈值下未检测到病灶目标。");
+        return;
+      }
+
+      cvDetections.innerHTML = "";
+      detections.forEach((item, index) => {
+        const box = item.box || {};
+        const row = document.createElement("div");
+        row.className = "detection-item";
+        row.innerHTML = `<strong>${index + 1}. ${escapeHtml(item.class_name_zh || item.class_name || "未知类别")} · 置信度 ${escapeHtml(String(item.confidence ?? ""))}</strong>
+          <span>类别：${escapeHtml(item.class_name || "")}</span><br>
+          <span>位置：x1 ${escapeHtml(String(box.x1 ?? ""))}, y1 ${escapeHtml(String(box.y1 ?? ""))}, x2 ${escapeHtml(String(box.x2 ?? ""))}, y2 ${escapeHtml(String(box.y2 ?? ""))}</span>`;
+        cvDetections.appendChild(row);
+      });
+    }
+
+    function renderEmptyDetections(text) {
+      cvDetections.innerHTML = "";
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = text;
+      cvDetections.appendChild(empty);
+    }
+
+    reindex.addEventListener("click", async () => {
+      reindex.disabled = true;
+      const pending = addMessage("助手", "正在清空旧集合并重建 Milvus 索引，这会花一些时间...", null, { pending: true });
+      try {
+        const res = await fetch("/admin/reindex?rebuild=true", { method: "POST" });
+        if (res.status === 401) {
+          redirectToLogin();
+          return;
+        }
+        const data = await parseJsonResponse(res);
+        pending.remove();
+        if (!res.ok) {
+          addMessage("助手", data.detail || "重建索引失败");
+        } else {
+          addMessage("助手", "索引更新完成：\n" + JSON.stringify(data.stats, null, 2));
+        }
+      } catch (err) {
+        pending.remove();
+        addMessage("助手", "重建索引失败：" + err.message);
+      } finally {
+        reindex.disabled = false;
+        refreshHealth();
+      }
+    });
+
+    showLogs.addEventListener("click", async () => {
+      const willOpen = !logPanel.classList.contains("open");
+      logPanel.classList.toggle("open", willOpen);
+      if (!willOpen) return;
+      logContent.textContent = "日志加载中...";
+      try {
+        const res = await fetch("/admin/logs?lines=200");
+        if (res.status === 401) {
+          redirectToLogin();
+          return;
+        }
+        logContent.textContent = await res.text() || "暂无日志。";
+      } catch (err) {
+        logContent.textContent = "日志加载失败：" + err.message;
+      }
+    });
+
+    logoutButton.addEventListener("click", async () => {
+      logoutButton.disabled = true;
+      try {
+        localStorage.removeItem("medical_rag_saved_credentials");
+        await fetch("/api/auth/logout", { method: "POST" });
+      } finally {
+        logoutButton.disabled = false;
+        redirectToLogin();
+      }
+    });
+
+    addMessage("助手", "请描述你的问题，必要时写明年龄、症状持续时间、检查结果和正在使用的药物。");
+    loadMe();
+    refreshHealth();
+    switchModule("llm");
+  </script>
+</body>
+</html>
